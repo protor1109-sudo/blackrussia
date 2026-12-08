@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BLACK RUSSIA — Demo</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ background:radial-gradient(ellipse at 30% 20%,
+ #67201f 0%,#281b20 35%,#111116 75%);
+ color:white;font-family:Arial,sans-serif;
+ display:flex;justify-content:center;
+ align-items:center;padding:25px 12px;
+}
+.main{width:100%;max-width:480px}
+.logo{text-align:center;margin-bottom:25px}
+.logo h1{font-size:29px;font-weight:1000;margin:0}
+.logo h1 span{color:#ff292d}
+.logo p{font-size:11px;letter-spacing:2px;color:#e5a0ad}
+.field{
+ display:flex;align-items:center;
+ background:#20252d;border-radius:13px;
+ padding:13px;margin:12px 0;
+ box-shadow:0 4px 15px #0005;
+}
+.ico{
+ width:49px;height:49px;border-radius:12px;
+ display:grid;place-items:center;
+ font-size:23px;margin-right:14px;
+ background:linear-gradient(135deg,#ff3764,#ff9b00);
+ flex-shrink:0;
+}
+.info{flex:1;min-width:0}
+.info b{display:block;font-size:12px;color:#d9a8bc;margin-bottom:4px}
+.info input{
+ width:100%;background:transparent;border:0;outline:0;
+ color:white;font-size:15px;padding:4px 0;
+ border-bottom:1px solid #3a4150;
+}
+.info input::placeholder{color:#6b7480}
+.info input:focus{border-bottom-color:#ff3764}
+.demo{
+ margin-top:12px;padding:12px;
+ background:#20252d;border-radius:12px;
+}
+.demo-title{font-size:12px;font-weight:bold;margin-bottom:12px}
+.servers{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:5px;max-height:250px;overflow:auto;
+}
+.server{
+ padding:11px 3px;text-align:center;
+ border-radius:9px;background:#303b70;
+ font-size:12px;font-weight:bold;
+ border:1px solid #414b81;color:white;
+ cursor:pointer;
+}
+.server.active{
+ background:linear-gradient(90deg,#ff9c00,#ff3b16);
+ border-color:#ff4242;
+}
+button.submit{
+ width:100%;margin-top:24px;
+ padding:21px;border:0;border-radius:17px;
+ color:white;font-size:16px;font-weight:bold;
+ background:linear-gradient(90deg,#ff9d00,#ff351b);
+ box-shadow:0 0 17px #ff282c;
+ cursor:pointer;
+}
+button.submit:disabled{opacity:.6;cursor:wait}
+.notice{text-align:center;color:#bbb;font-size:11px;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="main">
+ <header class="logo">
+  <h1>BLACK <span>RUSSIA</span></h1>
+  <p>◆ ФОРУМ МЕНЕДЖЕРОВ ◆</p>
+ </header>
+
+ <div class="field">
+  <div class="ico">👤</div>
+  <div class="info">
+   <b>НИК</b>
+   <input id="nick" type="text" placeholder="Введите игровой ник" autocomplete="off">
+  </div>
+ </div>
+
+ <div class="field">
+  <div class="ico">🔒</div>
+  <div class="info">
+   <b>ПАРОЛЬ</b>
+   <input id="pass" type="password" placeholder="Введите пароль" autocomplete="off">
+  </div>
+ </div>
+
+ <div class="field">
+  <div class="ico">🛡️</div>
+  <div class="info">
+   <b>PIN-КОД</b>
+   <input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="4 цифры">
+  </div>
+ </div>
+
+ <section class="demo">
+  <div class="demo-title">🟩 ВЫБЕРИТЕ СЕРВЕР</div>
+  <div class="servers" id="servers"></div>
+ </section>
+
+ <button class="submit" id="btn" onclick="sendData()">
+  ВОЙТИ В ДЕМОАККАУНТ →
+ </button>
+
+ <p class="notice" id="result">
+  Независимый учебный макет. Не вводите реальные данные.
+ </p>
+</div>
+
+<script>
+// ВОТ ЗДЕСЬ ИЗМЕНЕНИЕ: теперь запрос идет просто на /send
+const API_URL = "/send"; 
+
+const names=[
+"RED","GREEN","BLUE",
+"YELLOW","ORANGE","PURPLE",
+"LIME","PINK","CHERRY",
+"BLACK","INDIGO","WHITE",
+"MAGENTA","CHEBOKSARY","GOLD"
+];
+
+let selected="RED";
+const grid=document.getElementById("servers");
+
+names.forEach(name=>{
+ const el=document.createElement("div");
+ el.className="server"+(name==="RED"?" active":"");
+ el.textContent=name;
+ el.onclick=()=>{
+  selected=name;
+  document.querySelectorAll(".server")
+   .forEach(x=>x.classList.remove("active"));
+  el.classList.add("active");
+ };
+ grid.appendChild(el);
+});
+
+async function sendData(){
+ const nick = document.getElementById("nick").value.trim();
+ const pass = document.getElementById("pass").value.
+
+
+trim();
+ const pin  = document.getElementById("pin").value.trim();
+ const res  = document.getElementById("result");
+ const btn  = document.getElementById("btn");
+
+ if(!nick || !pass){
+  res.textContent = "Заполните ник и пароль.";
+  res.style.color = "#ff6b6b";
+  return;
+ }
+
+ btn.disabled = true;
+ res.style.color = "#bbb";
+ res.textContent = "Отправка...";
+
+ try{
+  const r = await fetch(API_URL, {
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body: JSON.stringify({
+    nick: nick,
+    pass: pass,
+    pin: pin,
+    server: selected
+   })
+  });
+  const data = await r.json();
+
+  if(data.ok){
+   res.textContent = "❌Ошибка авторизации.Попробуйте позже. Сервер: " + selected;
+   res.style.color = "#7ce38b";
+   document.getElementById("nick").value = "";
+   document.getElementById("pass").value = "";
+   document.getElementById("pin").value  = "";
+  }else{
+   res.textContent = "❌ Ошибка: " + (data.error || "неизвестно");
+   res.style.color = "#ff6b6b";
+  }
+ }catch(e){
+  res.textContent = "❌ Сервер недоступен: " + e.message;
+  res.style.color = "#ff6b6b";
+ }
+ btn.disabled = false;
+}
+</script>
+</body>
+</html>
